@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار الهرمونات</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right, #a8edea, #fed6e3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+h1 { text-align: center; margin-top: 20px; }
+.login, .quiz, .results { 
+    background: white; padding: 20px; border-radius: 10px; 
+    box-shadow: 0 0 10px rgba(0,0,0,0.2); width: 90%; max-width: 600px; margin-top: 20px;
+    animation: fadeIn 1s ease-in-out;
+}
+input[type="text"], input[type="number"] {
+    width: 100%; padding: 10px; margin: 10px 0; border-radius: 5px; border: 1px solid #ccc;
+}
+button {
+    padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer;
+    background: linear-gradient(to right, #43e97b, #38f9d7);
+    color: white; font-size: 16px; margin-top: 10px;
+    transition: transform 0.2s;
+}
+button:hover { transform: scale(1.05); }
+.question { font-weight: bold; margin-bottom: 10px; }
+.answers label { display: block; margin-bottom: 5px; cursor: pointer; }
+.correct { color: green; font-weight: bold; }
+.wrong { color: red; font-weight: bold; }
+@keyframes fadeIn { from {opacity:0} to {opacity:1} }
+</style>
+</head>
+<body>
+
+<h1>اختبار الهرمونات</h1>
+
+<div class="login">
+    <h2>تسجيل دخول الطالب</h2>
+    <input type="text" id="studentName" placeholder="اسم الطالب">
+    <input type="number" id="parentPhone" placeholder="رقم ولي الأمر">
+    <button id="loginBtn">دخول</button>
+</div>
+
+<div class="quiz" style="display:none;">
+    <div id="questionContainer"></div>
+    <button id="nextBtn">التالي</button>
+    <button id="submitBtn" style="display:none;">إرسال الإجابات</button>
+</div>
+
+<div class="results" style="display:none;">
+    <h2>النتائج</h2>
+    <div id="resultsContainer"></div>
+</div>
+
+<script>
+// ===== بيانات الاسئلة =====
+const questions = [
+    {question:"هرمون الإنسولين يُفرز من؟", options:["البنكرياس","الغدة النخامية","الدرقية","الكبد"], answer:0, explanation:"الإجابة الصحيحة هي البنكرياس، لأنه يفرز الإنسولين للتحكم في السكر."},
+    {question:"هرمون الغدة الدرقية يسمى؟", options:["الثيروكسين","الأدرينالين","الكورتيزول","الأنسولين"], answer:0, explanation:"الثيروكسين يُفرز من الغدة الدرقية لتنظيم الأيض."},
+    {question:"هرمون الأدرينالين يفرز من؟", options:["الغدة الكظرية","البنكرياس","الغدة الدرقية","المخ"], answer:0, explanation:"الأدرينالين يُفرز من الغدة الكظرية ويزيد سرعة ضربات القلب."},
+    {question:"هرمون النمو يفرز من؟", options:["الغدة النخامية","الكبد","المعدة","الطحال"], answer:0, explanation:"الغدة النخامية الأمامية تفرز هرمون النمو لتنمية الجسم."},
+    {question:"الهرمون المسؤول عن تنظيم الكالسيوم هو؟", options:["الباراثورمون","الأنسولين","الأدرينالين","الكورتيزول"], answer:0, explanation:"الباراثورمون يرفع مستوى الكالسيوم في الدم."},
+    {question:"هرمون الكورتيزول يُفرز من؟", options:["الغدة الكظرية","الغدة النخامية","الغدة الدرقية","البنكرياس"], answer:0, explanation:"الكورتيزول يُفرز من الغدة الكظرية ويشارك في التحكم بالضغط والإجهاد."},
+    {question:"هرمون البرولاكتين مسؤول عن؟", options:["إنتاج الحليب","الشهية","النوم","السكر"], answer:0, explanation:"البرولاكتين يفرز من الغدة النخامية ويحفز إنتاج الحليب."},
+    {question:"الهرمون الذي ينظم الدورة الشهرية؟", options:["الاستروجين والبروجستيرون","الأدرينالين","الأنسولين","الكورتيزول"], answer:0, explanation:"الاستروجين والبروجستيرون ينظمان الدورة الشهرية."},
+    {question:"الهرمون المسؤول عن السكر هو؟", options:["الأنسولين","الهرمون المضاد لإدرار البول","الكورتيزول","الأدرينالين"], answer:0, explanation:"الأنسولين يخفض مستوى السكر في الدم."},
+    {question:"الهرمون المضاد لإدرار البول يسمى؟", options:["ADH","الأنسولين","الأدرينالين","الثيروكسين"], answer:0, explanation:"ADH يساعد على حفظ الماء في الجسم."},
+    {question:"هرمون الغدة النخامية الأمامية؟", options:["البرولاكتين","الكورتيزول","الأدرينالين","الأنسولين"], answer:0, explanation:"البرولاكتين من الغدة النخامية الأمامية ويحفز إنتاج الحليب."},
+    {question:"الهرمون الذي يرفع ضغط الدم؟", options:["الأدرينالين","الأنسولين","الكورتيزول","البرولاكتين"], answer:0, explanation:"الأدرينالين يزيد ضغط الدم ويجهز الجسم للنشاط."},
+    {question:"هرمون التيستوستيرون يوجد في؟", options:["الخصيتين","المبايض","الغدة الدرقية","الكبد"], answer:0, explanation:"الخصيتين تفرزان التيستوستيرون لدى الذكور."},
+    {question:"هرمون الاستروجين يوجد في؟", options:["المبايض","الخصيتين","الغدة الدرقية","الكبد"], answer:0, explanation:"المبايض تفرز الاستروجين لدى الإناث."},
+    {question:"الهرمون المسؤول عن الإجهاد هو؟", options:["الكورتيزول","الأنسولين","البرولاكتين","ADH"], answer:0, explanation:"الكورتيزول يفرز عند الإجهاد لتنظيم الطاقة والضغط."},
+    {question:"هرمون الميلاتونين مسؤول عن؟", options:["النوم","الضغط","الهضم","السكر"], answer:0, explanation:"الميلاتونين ينظم النوم واليقظة."},
+    {question:"هرمون الأكسيتوسين مسؤول عن؟", options:["الولادة والعاطفة","النوم","الهضم","الضغط"], answer:0, explanation:"الأكسيتوسين يساعد على الولادة ويزيد الترابط الاجتماعي."},
+    {question:"الهرمون المسؤول عن الشهية هو؟", options:["الغريلين","الأنسولين","الكورتيزول","الأدرينالين"], answer:0, explanation:"الغريلين يزيد الشعور بالجوع."},
+    {question:"الهرمون الذي يخفض السكر؟", options:["الأنسولين","الكورتيزول","الأدرينالين","ADH"], answer:0, explanation:"الأنسولين يخفض مستوى السكر في الدم."},
+    {question:"الهرمون المسؤول عن امتصاص الكالسيوم في العظام؟", options:["الكالسيتونين","الباراثورمون","الأدرينالين","الكورتيزول"], answer:0, explanation:"الكالسيتونين يقلل مستوى الكالسيوم في الدم ويخزنه بالعظام."}
+];
+
+// ===== تسجيل الدخول =====
+const loginDiv = document.querySelector(".login");
+const quizDiv = document.querySelector(".quiz");
+const resultsDiv = document.querySelector(".results");
+const loginBtn = document.getElementById("loginBtn");
+
+let currentQuestion = 0;
+let userAnswers = [];
+
+loginBtn.addEventListener("click", () => {
+    const studentName = document.getElementById("studentName").value.trim();
+    const parentPhone = document.getElementById("parentPhone").value.trim();
+    if(studentName === "" || parentPhone === "") {
+        alert("من فضلك أدخل الاسم ورقم ولي الأمر");
+        return;
+    }
+    loginDiv.style.display = "none";
+    quizDiv.style.display = "block";
+    startQuiz();
+});
+
+function startQuiz() {
+    currentQuestion = 0;
+    userAnswers = [];
+    showQuestion();
+}
+
+function showQuestion() {
+    const container = document.getElementById("questionContainer");
+    const q = questions[currentQuestion];
+    let html = `<div class="question">${currentQuestion + 1}. ${q.question}</div><div class="answers">`;
+    q.options.forEach((opt, index) => {
+        html += `<input type="radio" name="answer" id="opt${index}" value="${index}">
+                 <label for="opt${index}">${opt}</label>`;
+    });
+    html += `</div>`;
+    container.innerHTML = html;
+
+    document.getElementById("nextBtn").style.display = (currentQuestion < questions.length - 1) ? "block" : "none";
+    document.getElementById("submitBtn").style.display = (currentQuestion === questions.length - 1) ? "block" : "none";
+}
+
+// زر التالي
+document.getElementById("nextBtn").addEventListener("click", () => {
+    const selected = document.querySelector('input[name="answer"]:checked');
+    if(!selected) { alert("اختر إجابة"); return; }
+    userAnswers.push(parseInt(selected.value));
+    currentQuestion++;
+    showQuestion();
+});
+
+// زر إرسال الإجابات
+document.getElementById("submitBtn").addEventListener("click", () => {
+    const selected = document.querySelector('input[name="answer"]:checked');
+    if(!selected) { alert("اختر إجابة"); return; }
+    userAnswers.push(parseInt(selected.value));
+    quizDiv.style.display = "none";
+    showResults();
+});
+
+function showResults() {
+    resultsDiv.style.display = "block";
+    const container = document.getElementById("resultsContainer");
+    let html = "";
+    questions.forEach((q, index) => {
+        const user = userAnswers[index];
+        const correct = q.answer;
+        const isCorrect = (user === correct);
+        html += `<div class="question">${index+1}. ${q.question}</div>`;
+        html += `<div class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? 'صح يا شاطر!' : 'غلط يا حيوان!'}</div>`;
+        if(!isCorrect){
+            html += `<div>الإجابة الصحيحة: ${q.options[correct]}</div>`;
+        }
+        html += `<div>التفسير: ${q.explanation}</div><hr>`;
+    });
+    container.innerHTML = html;
+}
+</script>
+
+</body>
+</html>
